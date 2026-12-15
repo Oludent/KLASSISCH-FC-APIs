@@ -2,7 +2,7 @@ const playerModel = require('../models/playerModel')
 const bcrypt = require('bcrypt')
 const otpGenerator = require('otp-generator')
 const sendEmail = require('../utils/email')
-const {playerSignUpTemplate, playerResendOtpTemplate} = require('../utils/emailTemplates')
+const {SignUpTemplate, ResendOtpTemplate} = require('../utils/emailTemplates')
 const jwt = require('jsonwebtoken')
 
 exports.playerCreateAccount = async (req, res)=>{
@@ -85,7 +85,7 @@ exports.playerAccountCompletion = async (req, res)=>{
         const emailContent = {
             name: newPlayer.playerFullName,
             email: newPlayer.email,
-            subject: `Welcome to Klasshish Football Academy!`,
+            subject: `Welcome to Klassich Football Academy!`,
             htmlContent: playerSignUpTemplate(newPlayer.playerFullName, otp, otpExpiresAt.toLocaleString())
         }
 
@@ -128,7 +128,7 @@ exports.playerResendOtp = async (req, res)=>{
             name: player.playerFullName,
             email: player.email,
             subject: `Welcome to Klasshish Football Academy!`,
-            htmlContent: playerResendOtpTemplate(player.playerFullName, otp, otpExpiresAt.toLocaleString())
+            htmlContent: OtpTemplate(player.playerFullName, otp, otpExpiresAt.toLocaleString())
 
         }
 

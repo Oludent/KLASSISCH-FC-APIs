@@ -80,7 +80,7 @@ exports.playerAccountCompletion = async (req, res)=>{
             otpExpiresAt
         }
 
-        const newPlayer = await playerModel.findByIdAndUpdate(id, data, {new: true}).select('-password -otp -otpExpiresAt')
+        const newPlayer = await playerModel.findByIdAndUpdate(id, data, {returnDocument: 'after'}).select('-password -otp -otpExpiresAt')
 
         await newPlayer.save()
 
@@ -88,7 +88,7 @@ exports.playerAccountCompletion = async (req, res)=>{
         const emailContent = {
             name: newPlayer.playerFullName,
             email: newPlayer.email,
-            subject: `Welcome to Klasshish Football Academy!`,
+            subject: `Welcome to Klassich Football Academy!`,
             htmlContent: playerSignUpTemplate(newPlayer.playerFullName, otp, otpExpiresAt.toLocaleString())
         }
 
@@ -131,7 +131,7 @@ exports.playerResendOtp = async (req, res)=>{
             name: player.playerFullName,
             email: player.email,
             subject: `Welcome to Klasshish Football Academy!`,
-            htmlContent: playerResendOtpTemplate(player.playerFullName, otp, otpExpiresAt.toLocaleString())
+            htmlContent: OtpTemplate(player.playerFullName, otp, otpExpiresAt.toLocaleString())
 
         }
 
@@ -164,13 +164,11 @@ exports.playerVerifyEmail = async (req, res)=>{
             })
         }
 
-        const isOtpValid = await bcrypt.compare(otp, player.otp)
-
-        if(!isOtpValid || player.otpExpiresAt < new Date()){
-            return res.status(400).json({
-                message: `Invalid or Expired OTP!`
-            })
-        }
+    if(player.otp !== String(otp) || player.otpExpiresAt < new Date()){
+     return res.status(400).json({
+        message:'Invalid or Expired otp'
+     })
+    }
 
         if(player.isVerified){
             return res.status(400).json({

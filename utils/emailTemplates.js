@@ -1,5 +1,5 @@
 
-exports.playerSignUpTemplate = (name, otp, otpExpiry) => {
+exports.SignUpTemplate = (name, otp, otpExpiry) => {
     return `
 <!DOCTYPE html>
 <html lang="en">
@@ -291,7 +291,7 @@ exports.playerSignUpTemplate = (name, otp, otpExpiry) => {
 
 
 
-exports.playerResendOtpTemplate = (name, otp, otpExpiry) => {
+exports.ResendOtpTemplate = (name, otp, otpExpiry) => {
     return `
 <!DOCTYPE html>
 <html lang="en">

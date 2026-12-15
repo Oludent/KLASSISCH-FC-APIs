@@ -21,13 +21,12 @@ exports.guardianSignUp = async (req,res) => {
 
         const data = {
             guardianfullName: fullName,
-            phoneNumber,
             email,
             password:hashedPass
         }
 
         const newGuardian = await guardianModel(data)
-        await guardianModel.save()
+        await newGuardian.save()
 
         res.status(201).json({
             message:'Account created successfully',
@@ -66,7 +65,7 @@ exports.guardianAccountCompletion = async (req,res) => {
         otpExpiresAt
     }
 
-   const updatedGuardian = await guardianModel.findByIdAndUpdate(id,data,{new:true}).select('-otp, -otpExpiresAt')
+   const updatedGuardian = await guardianModel.findByIdAndUpdate(id,data,{returnDocument:'after'}).select('-otp, -otpExpiresAt')
    await updatedGuardian.save()
 
    const emailContent = {
@@ -100,23 +99,24 @@ exports.verify =  async (req,res) => {
     })
   }
 
-//   const otp = otpGenerator.generate(6,{upperCaseAlphabets:false,lowerCaseAlphabets:false,specialChars:false})
-
-const validOtp = await bcrypt.compare(otp, guardian.otp)
-if(!validOtp || guardian.otpExpiresAt < Date.now()){
-    return res.status(400).json({
-        message:'Invalid or Expired OTP'
-    })
-}
-
+  
 if(guardian.isVerified){
     return res.status(400).json({
         message:'Guardian is already verified please, proceed to Login!'
     })
 }
 
+
+
+if(guardian.otp !== String(otp) || guardian.otpExpiresAt < new Date()){
+     return res.status(400).json({
+        message:'Invalid or Expired otp'
+     })
+    }
+
 guardian.isVerified = true
 guardian.otp = null
+guardian.otpExpiresAt = null
 
 await guardian.save()
 

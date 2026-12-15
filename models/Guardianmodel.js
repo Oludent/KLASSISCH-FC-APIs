@@ -7,7 +7,6 @@ guardianfullName:{
 },
 phoneNumber:{
     type:String,
-    required:true
 },
 email:{
     type:String,
@@ -21,11 +20,9 @@ password:{
 },
 relationship:{
     type:String,
-    required:true
 },
 playerName:{
    type:String,
-   required:true
 },
 preferredProgramme: {
     type: String,
@@ -34,13 +31,11 @@ preferredProgramme: {
 },
 ageGroup: {
     type: Number,
-    required:true,
     enum: [16,17,18,19,20,21,22,23,24,25,26,27,28,29,30],
      default: null
 },
  dateOfBirth: {
     type: String,
-    required:true
  },
 otp:{
     type:String

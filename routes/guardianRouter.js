@@ -6,21 +6,21 @@ const {guardianSignUp,guardianAccountCompletion,verify,Login,guardianResendOtp,f
 
 
 
-router.post('/create-account',  guardianSignUp);
+router.post('/guardian/create-account',  guardianSignUp);
 
-router.patch('/complete-account/:id', guardianAccountCompletion);
+router.patch('/guardian/complete-account/:id', guardianAccountCompletion);
 
-router.post('/login', Login);
+router.post('/guardian/login', Login);
 
-router.post('/resend-otp', guardianResendOtp);
+router.post('/auth/resend-otp', guardianResendOtp);
 
-router.post('/verify-email', verify);
+router.post('/auth/verify-email', verify);
 
-router.post('/forgot-password', forgotPassword);
+router.post('/auth/forgot-password', forgotPassword);
 
-router.post('/reset-password', resetPassword);
+router.post('/auth/reset-password', resetPassword);
 
-router.get('/one-account', getAuthenticatedGuardian);
+router.get('/auth/one-account', getAuthenticatedGuardian);
 
 
 

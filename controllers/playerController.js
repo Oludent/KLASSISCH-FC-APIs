@@ -77,7 +77,7 @@ exports.playerAccountCompletion = async (req, res)=>{
             otpExpiresAt
         }
 
-        const newPlayer = await playerModel.findByIdAndUpdate(id, data, {new: true}).select('-password -otp -otpExpiresAt')
+        const newPlayer = await playerModel.findByIdAndUpdate(id, data, {returnDocument: 'after'}).select('-password -otp -otpExpiresAt')
 
         await newPlayer.save()
 
@@ -161,13 +161,11 @@ exports.playerVerifyEmail = async (req, res)=>{
             })
         }
 
-        const isOtpValid = await bcrypt.compare(otp, player.otp)
-
-        if(!isOtpValid || player.otpExpiresAt < new Date()){
-            return res.status(400).json({
-                message: `Invalid or Expired OTP!`
-            })
-        }
+    if(player.otp !== String(otp) || player.otpExpiresAt < new Date()){
+     return res.status(400).json({
+        message:'Invalid or Expired otp'
+     })
+    }
 
         if(player.isVerified){
             return res.status(400).json({

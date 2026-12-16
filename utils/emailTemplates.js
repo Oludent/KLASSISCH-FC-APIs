@@ -35,14 +35,14 @@ exports.SignUpTemplate = (name, otp, otpExpiry) => {
 
     /* Header */
     .email-header {
-        background: #4f46e5;
-        background: linear-gradient(135deg, #4f46e5, #7c3aed);
+        background: #ff0000;
+        background: linear-gradient(135deg, #ff0000, #ff0000);
         padding: 38px 30px;
         text-align: center;
     }
 
     .logo {
-        color: #ffffff;
+        color: #000000;
         font-size: 25px;
         font-weight: 800;
         letter-spacing: 1px;
@@ -50,7 +50,7 @@ exports.SignUpTemplate = (name, otp, otpExpiry) => {
     }
 
     .header-subtitle {
-        color: #e0e7ff;
+        color: #000000;
         font-size: 14px;
         margin-top: 10px;
     }
@@ -327,14 +327,14 @@ exports.ResendOtpTemplate = (name, otp, otpExpiry) => {
 
     /* Header */
     .email-header {
-        background: #4f46e5;
-        background: linear-gradient(135deg, #4f46e5, #7c3aed);
+        background: #ff0000;
+        background: linear-gradient(135deg, #ff0000, #ff0000);
         padding: 38px 30px;
         text-align: center;
     }
 
     .logo {
-        color: #ffffff;
+        color: #000000;
         font-size: 25px;
         font-weight: 800;
         letter-spacing: 1px;
@@ -342,7 +342,7 @@ exports.ResendOtpTemplate = (name, otp, otpExpiry) => {
     }
 
     .header-subtitle {
-        color: #e0e7ff;
+        color: #000000;
         font-size: 14px;
         margin-top: 10px;
     }
@@ -581,8 +581,9 @@ exports.ResendOtpTemplate = (name, otp, otpExpiry) => {
     `;
 };
 
-exports.forgotPasswordTemplate = (name, otp, otpExpiry) => {
-   return `
+
+exports.playerForgotPasswordTemplate = (name, otp, otpExpiry) => {
+    return `
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -617,14 +618,14 @@ exports.forgotPasswordTemplate = (name, otp, otpExpiry) => {
 
     /* Header */
     .email-header {
-        background: #4f46e5;
-        background: linear-gradient(135deg, #4f46e5, #7c3aed);
+        background: #ff0000;
+        background: linear-gradient(135deg, #ff0000, #ff0000);
         padding: 38px 30px;
         text-align: center;
     }
 
     .logo {
-        color: #ffffff;
+        color: #000000;
         font-size: 25px;
         font-weight: 800;
         letter-spacing: 1px;
@@ -632,7 +633,7 @@ exports.forgotPasswordTemplate = (name, otp, otpExpiry) => {
     }
 
     .header-subtitle {
-        color: #e0e7ff;
+        color: #000000;
         font-size: 14px;
         margin-top: 10px;
     }
@@ -784,7 +785,7 @@ exports.forgotPasswordTemplate = (name, otp, otpExpiry) => {
     <div class="email-header">
         <div class="logo">Klasshish Football Academy</div>
         <p class="header-subtitle">
-            Let's get you back into your account.
+            Welcome aboard! Let's get your account ready.
         </p>
     </div>
 
@@ -792,11 +793,11 @@ exports.forgotPasswordTemplate = (name, otp, otpExpiry) => {
     <div class="email-content">
 
         <div class="icon-circle">
-            🔑
+            🔐
         </div>
 
         <h1 class="email-title">
-            Reset Your Password
+            Verify Your Email Address
         </h1>
 
         <p class="greeting">
@@ -804,16 +805,14 @@ exports.forgotPasswordTemplate = (name, otp, otpExpiry) => {
         </p>
 
         <p class="description">
-            We received a request to reset the password
-            for your account. To continue, please use
-            the verification code below.
+            We received a request to reset the password for your account. Enter the verification code below to create a new password:.
         </p>
 
         <!-- OTP -->
         <div class="otp-section">
 
             <p class="otp-label">
-                Your Password Reset Code
+                Your Verification Code
             </p>
 
             <div class="otp-code">
@@ -831,15 +830,15 @@ exports.forgotPasswordTemplate = (name, otp, otpExpiry) => {
         <div class="security-notice">
             <p>
                 <strong>Security Notice:</strong>
-                Never share this code with anyone.
+                Never share this verification code with anyone.
                 Our team will never ask you for your OTP.
             </p>
         </div>
 
         <p class="description" style="margin-top: 25px; margin-bottom: 0;">
-            If you didn't request a password reset, you can
-            safely ignore this email. Your password will
-            stay the same.
+            If you didn't request
+            this verification code, you can safely
+            ignore this email.
         </p>
 
     </div>
@@ -869,4 +868,3 @@ exports.forgotPasswordTemplate = (name, otp, otpExpiry) => {
 </html>
     `;
 };
-

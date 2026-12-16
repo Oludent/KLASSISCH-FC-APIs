@@ -2,8 +2,11 @@ const playerModel = require('../models/playerModel')
 const bcrypt = require('bcrypt')
 const otpGenerator = require('otp-generator')
 const sendEmail = require('../utils/email')
-const {SignUpTemplate, ResendOtpTemplate} = require('../utils/emailTemplates')
+const {playerSignUpTemplate, playerResendOtpTemplate, playerForgotPasswordTemplate} = require('../utils/emailTemplates')
 const jwt = require('jsonwebtoken')
+const cloudinary = require('../config/cloudinary')
+const fs = require('fs')
+
 
 exports.playerCreateAccount = async (req, res)=>{
     try {
@@ -45,9 +48,9 @@ exports.playerCreateAccount = async (req, res)=>{
 }
 
 exports.playerAccountCompletion = async (req, res)=>{
-    try {
+    try { 
         const {id} = req.params
-        const {dateOfBirth, guardianName, ageGroup, preferredProgramme, phoneNumber, footballExperience} = req.body
+        const { dateOfBirth, guardianName, ageGroup, preferredProgramme, phoneNumber, footballExperience} = req.body
         
         const player = await playerModel.findById(id)
         
@@ -92,7 +95,7 @@ exports.playerAccountCompletion = async (req, res)=>{
         await sendEmail(emailContent)   
 
         res.status(201).json({
-            message: `Player Account Created Successfully!`,
+            message: `Player Account Created Successfully,Please, proceed to verify account!`,
             data: newPlayer
         })
 
@@ -235,26 +238,206 @@ exports.playerLogin = async (req, res)=>{
 }
 
 
-// // Not the correct one just trying to check out something
-// exports.getOnePlayerAccount = async(req, res)=>{
-//     try {
-//         const {email} = req.body
+exports.playerForgetPassword = async (req, res)=>{
+    try {
+        const {email} = req.body
 
-//         const player = await playerModel.findOne({email: email.toLowerCase()})
+        const player = await playerModel.findOne({email: email.toLowerCase()})
 
-//         if(!player){
-//             return res.status(404).json({
-//                 message: `Player Not Found!`
-//             })
-//         }
 
-//         res.status(200).json({
-//             message: `Player Account Found!`,
-//             data: player
-//         })
-//     } catch (error) {
-//             res.status(500).json({
-//             message: error.message
-//         })
-//     }
-// }
+
+        if(!player){
+            return res.status(404).json({
+                message: `Player Account not found`
+            })
+        }
+
+        const otp = otpGenerator.generate(6, {upperCaseAlphabets: false, lowerCaseAlphabets: false, specialChars: false})
+
+        const saltedRounds = await bcrypt.genSalt(12)
+
+        const hashedOtp = await bcrypt.hash(otp, saltedRounds)
+
+        
+        const otpExpiresAt = new Date(Date.now()  + 15 * 60 * 1000)
+
+        const emailContent= {
+            name: player.playerFullName,
+            email: player.email,
+            subject: `Welcome to Klasshish Football Academy!`,
+            htmlContent: playerForgotPasswordTemplate(player.playerFullName, otp, otpExpiresAt.toLocaleString())
+        }
+
+
+        player.otp = hashedOtp
+        player.otpExpiresAt = otpExpiresAt
+
+        await sendEmail(emailContent)
+
+        await player.save()
+
+        res.status(200).json({
+            message: `OTP code sent successfully!`
+        })
+
+    } catch (error) {
+          res.status(500).json({
+            message: error.message
+        })
+    }
+}
+
+exports.playerForgetPasswordVerification = async (req, res)=>{
+    try {
+    
+        const {email, otp} = req.body
+        const player = await playerModel.findOne({email: email.toLowerCase()})
+
+        if(!player){
+            return res.status(404).json({
+                message: `Player Not Found!`
+            })
+        }
+
+        const isOtpValid = await bcrypt.compare(otp, player.otp)
+
+        if(!isOtpValid || player.otpExpiresAt < new Date()){
+            return res.status(400).json({
+                message: `Invalid or Expired OTP!`
+            })
+        }
+
+
+        player.otp = null
+
+        await player.save()
+
+        res.status(200).json({
+            message: `Proceed to change your password`,
+        })
+    } catch (error) {
+        res.status(500).json({
+            message: error.message
+        })
+    }
+}
+
+
+exports.playerResetPassword = async (req, res)=>{
+    try {
+        
+        const{email, newPassword, confirmedPassword} = req.body
+
+        const player = await playerModel.findOne({email: email.toLowerCase()})
+
+        if(!player){
+            return res.status(404).json({
+                message: `Player account not found`
+            })
+        }
+
+        if(newPassword !== confirmedPassword){
+            return res.status(400).json({
+                message: `Password does not match`
+            })
+
+        }
+
+         const saltedRounds = await bcrypt.genSalt(12)
+        const hashedPassword = await bcrypt.hash(newPassword, saltedRounds)
+
+        player.password = hashedPassword
+        player.otp = null
+
+        await player.save()
+
+        res.status(200).json({
+            message: `Password Reset Successfully`
+        })
+
+        
+    } catch (error) {
+          res.status(500).json({
+            message: error.message
+        })
+    }
+}
+
+
+
+exports.getOnePlayerAccount = async(req, res)=>{
+    try {
+        const {id} = req.player
+
+        const player = await playerModel.findById(id).select('-password -otp -otpExpiresAt')
+
+        if(!player){
+            return res.status(404).json({
+                message: `Player Not Found!`
+            })
+        }
+
+        res.status(200).json({
+            message: `Player Account Found!`,
+            data: player
+        })
+    } catch (error) {
+            res.status(500).json({
+            message: error.message
+        })
+    }
+}
+
+
+
+exports.playerUploadProfilePicture = async (req, res) =>{
+    try {
+        const {id} = req.player
+        const player = await playerModel.findById(id)
+        const file = req.file
+
+        if(!player){
+            return res.status(404).json({
+                message: `Player account does not exist`
+            })
+        }
+
+        const data = {
+
+        }
+
+         if (file) {
+            if (player.profilePicture && player.profilePicture.imageId) {
+                 await cloudinary.uploader.destroy(player.profilePicture.imageId);
+            }
+
+            const result = await cloudinary.uploader.upload(file.path);
+
+            if (fs.existsSync(file.path)) {
+                fs.unlinkSync(file.path);
+            }
+
+            data.profilePicture = {
+                imagePath: result.secure_url,
+                imageId: result.public_id
+            };
+        }
+
+        const updatePlayer = await playerModel.findByIdAndUpdate(id, data, {new: true}).select('-password');
+
+        res.status(200).json({
+            message: `Profile Picture Uploaded Successfully`,
+            data: updatePlayer
+        })
+
+        fs.unlinkSync(file.path)
+
+
+
+
+    } catch (error) {
+          res.status(500).json({
+            message: error.message
+        })
+    }
+}

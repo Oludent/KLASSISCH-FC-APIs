@@ -25,6 +25,6 @@ const cartSchema = new mongoose.Schema({
 });
 
 
-const cartModel = mongoose.model('Cart', cartSchema);
+const cartModel = mongoose.model('Carts', cartSchema);
 
 module.exports = cartModel

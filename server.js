@@ -18,7 +18,7 @@ const morgan = require('morgan');
 
 
 app.use(cors({
-    origin: '*',
+    origin: '*'
 }));
 
 

@@ -1,4 +1,4 @@
-const guardianModel = require('../models/Guardianmodel')
+const guardianModel = require('../models/guardianModel')
 const bcrypt = require('bcrypt')
 const otpGenerator = require('otp-generator')
 const sendEmail = require('../utils/email')

@@ -2,9 +2,9 @@ const router = require('express').Router();
 
 const {playerCreateAccount, playerAccountCompletion, playerResendOtp, playerVerifyEmail, playerLogin, playerForgetPassword,  playerForgetPasswordVerification, playerResetPassword, getOnePlayerAccount, playerUploadProfilePicture} = require('../controllers/playerController');
 
-const {playerCreateAccountValidation, playerAccountCompletionValidation, playerResendOtpValidation, playerVerifyEmailValidation, playerForgotPasswordValidation, playerResetPasswordValidation, playerLoginValidation, playerForgotPasswordCodeValidation } = require('../middleware/validation');
+const {playerCreateAccountValidation, playerAccountCompletionValidation, playerResendOtpValidation, playerVerifyEmailValidation, playerForgotPasswordValidation, playerResetPasswordValidation, playerLoginValidation, playerForgotPasswordCodeValidation } = require('../middleware/playerValidation');
 
-const {authenticate} = require('../middleware/authorization');
+const {authenticate} = require('../middleware/playerAuthorization');
 
 const upload = require('../middleware/multer')
 

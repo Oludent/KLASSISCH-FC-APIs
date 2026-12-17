@@ -1,20 +1,36 @@
 const router = require('express').Router();
 
-const {playerCreateAccount, playerAccountCompletion, playerResendOtp, playerVerifyEmail, getOnePlayerAccount} = require('../controllers/playerController');
+const {playerCreateAccount, playerAccountCompletion, playerResendOtp, playerVerifyEmail, playerLogin, playerForgetPassword,  playerForgetPasswordVerification, playerResetPassword, getOnePlayerAccount, playerUploadProfilePicture} = require('../controllers/playerController');
 
-const {playerCreateAccountValidation, playerAccountCompletionValidation, playerResendOtpValidation, playerVerifyEmailValidation, } = require('../middleware/validation');
+const {playerCreateAccountValidation, playerAccountCompletionValidation, playerResendOtpValidation, playerVerifyEmailValidation, playerForgotPasswordValidation, playerResetPasswordValidation, playerLoginValidation, playerForgotPasswordCodeValidation } = require('../middleware/validation');
+
+const {authenticate} = require('../middleware/authorization');
+
+const upload = require('../middleware/multer')
 
 
 
-router.post('/create-account', playerCreateAccountValidation, playerCreateAccount);
+router.post('/player/create-account', playerCreateAccountValidation, playerCreateAccount);
 
-router.post('/complete-account/:id', playerAccountCompletionValidation, playerAccountCompletion);
+router.patch('/player/complete-account/:id', playerAccountCompletionValidation, playerAccountCompletion);
 
-router.post('/resend-otp', playerResendOtpValidation, playerResendOtp);
+router.post('/player/resend-otp', playerResendOtpValidation, playerResendOtp);
 
-router.post('/verify-email', playerVerifyEmailValidation, playerVerifyEmail);
+router.post('/player/verify-email', playerVerifyEmailValidation, playerVerifyEmail);
 
-// router.get('/one-account', getOnePlayerAccount);
+router.post('/player/login', playerLoginValidation, playerLogin);
+
+router.post('/player/forgot-password', playerForgotPasswordValidation, playerForgetPassword)
+
+router.post('/player/forgot-password-code', playerForgotPasswordCodeValidation, playerForgetPasswordVerification)
+
+router.post('/player/reset-password',playerResetPasswordValidation, playerResetPassword)
+
+router.get('/player-account', authenticate, getOnePlayerAccount);
+
+router.patch('/player/upload-profilepicture', authenticate, upload.single('profilePicture'), playerUploadProfilePicture)
+
+
 
 
 

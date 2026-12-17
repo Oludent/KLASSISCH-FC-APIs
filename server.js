@@ -1,6 +1,8 @@
-const express = require('express')
 require('dotenv').config()
-require('./config/database')
+
+const express = require('express')
+
+require('./config/database');
 
 
 const PORT = process.env.PORT || 1234
@@ -16,6 +18,28 @@ const categoryRouter = require ('./routes/categoryRouter')
 
 app.use(express.json())
 app.use(playerRouter,orderRouter,productRouter,cartItemRouter, cartRouter, categoryRouter)
+const app = express();
+
+
+const playerRouter = require('./routes/playerRouter');
+const guardianRouter = require('./routes/guardianRouter');
+
+const cors = require('cors');
+const morgan = require('morgan');
+
+
+app.use(cors({
+    origin: '*',
+}));
+
+
+app.use(express.json());
+app.use(morgan('dev'));
+
+
+
+app.use(playerRouter)
+app.use(guardianRouter)
 
 app.listen(PORT, ()=>{
     console.log(`Server is runing on PORT: ${PORT}`)

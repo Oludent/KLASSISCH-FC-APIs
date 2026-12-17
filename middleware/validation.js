@@ -128,6 +128,55 @@ next()
 };
 
 
+
+exports.playerForgotPasswordValidation = (req, res, next)=>{
+     const forgotSchema = Joi.object({
+        email: Joi.string().trim().email().required().messages({
+            "any.required": "Email is required",
+            "string.empty": "Email cannot be empty",
+            "string.email": "Email must be a valid email address"
+        })
+
+    })
+const {error} = forgotSchema.validate(req.body)
+    if(error){
+        return res.status(400).json({
+            message: error.details[0].message
+        })
+
+    }
+
+next()    
+};
+
+
+exports.playerForgotPasswordCodeValidation = (req, res, next)=>{
+     const forgotSchema = Joi.object({
+        email: Joi.string().trim().email().required().messages({
+            "any.required": "Email is required",
+            "string.empty": "Email cannot be empty",
+            "string.email": "Email must be a valid email address"
+        }),
+         otp: Joi.string().trim().required().messages({
+             "any.required": "OTP is required",
+             "string.empty": "OTP cannot be empty"
+        }),
+
+
+    })
+const {error} = forgotSchema.validate(req.body)
+    if(error){
+        return res.status(400).json({
+            message: error.details[0].message
+        })
+
+    }
+
+next()    
+};
+
+
+
 exports.playerLoginValidation = (req, res, next) =>{
     const loginSchema = Joi.object({
         email: Joi.string().trim().email().required().messages({
@@ -159,16 +208,12 @@ next()
 
 
 
-exports.userResetPasswordValidator = (req, res, next)=>{
+exports.playerResetPasswordValidation = (req, res, next)=>{
     const resetSchema = Joi.object({
          email: Joi.string().trim().email().required().messages({
             "any.required": "Email is required",
             "string.empty": "Email cannot be empty",
             "string.email": "Email must be a valid email address"
-        }),
-        otp: Joi.string().trim().required().messages({
-             "any.required": "OTP is required",
-             "string.empty": "OTP cannot be empty"
         }),
         newPassword: Joi.string().pattern(new RegExp('^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[@$!%*?&])[A-Za-z\\d@$!%*?&]{8,}$'
 )).required().messages({

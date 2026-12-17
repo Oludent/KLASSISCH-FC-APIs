@@ -49,6 +49,6 @@ isVerified:{
 }
 },{timestamps:true})
 
-const Guardian = mongoose.model('Guardian', guardianSchema)
+const guardianModel = mongoose.model('Guardians', guardianSchema)
 
-module.exports = Guardian
+module.exports = guardianModel

@@ -1,34 +1,30 @@
 const mongoose = require('mongoose');
-const { Schema } = mongoose;
 
-const cartItemSchema = new Schema(
-  {
-    product: {
-      type: Schema.Types.ObjectId,
-      ref: 'Product',
-      required: true,
-    },
+const cartSchema = new mongoose.Schema({
+    productId: {
+      type: mongoose.SchemaTypes.ObjectId,
+      ref: 'Products',
+      required: true
+      },
     quantity: {
       type: Number,
       required: true,
-      min: 1,
-      default: 1,
+      default: 1
+      },
+    totalPrice: {
+      type: Number,
+      required: true
     },
-  },
-  { _id: false }
-);
-
-const cartSchema = new Schema(
-  {
-    customerId: {
-      type: Schema.Types.ObjectId,
-      ref: 'Customer',
+    playerId: {
+      type: mongoose.SchemaTypes.ObjectId,
+      ref: 'Players',
       required: true,
-      unique: true, // Ensures one active cart per customer
     },
-    items: [cartItemSchema],
-  },
-  { timestamps: true }
-);
+},{ 
+    timestamps: true
+});
 
-module.exports = mongoose.model('Cart', cartSchema);
+
+const cartModel = mongoose.model('Carts', cartSchema);
+
+module.exports = cartModel

@@ -1,5 +1,5 @@
 const jwt = require('jsonwebtoken')
-const guardianModel = require('../models/Guardianmodel')
+const guardianModel = require('../models/guardianmodel')
 
 
 exports.authenticate = async(req, res, next) =>{

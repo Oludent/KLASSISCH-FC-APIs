@@ -1,34 +1,44 @@
 const mongoose = require('mongoose');
-const { Schema } = mongoose;
 
-const orderSchema = new Schema(
-  {
-    customerId: {
-      type: Schema.Types.ObjectId,
-      ref: 'Customer',
-      required: true,
+
+const orderSchema = new mongoose.Schema({
+  User: [{
+    playerId: {
+      type: mongoose.SchemaTypes.ObjectId,
+      ref: 'Players',
+      required: true
     },
+    guardianId: {
+      type: mongoose.SchemaTypes.ObjectId,
+      ref: 'Guardians',
+      required: true
+    }
+  }],
     productId: {
-      type: Schema.Types.ObjectId,
-      ref: 'Product',
-      required: true,
+      type: mongoose.SchemaTypes.ObjectId,
+      ref: 'Products',
+      required: true
     },
     quantity: {
       type: Number,
-      required: true,
-      min: 1,
+      required: true
     },
     purchasePrice: {
       type: Number,
-      required: true,
+      required: true
     },
     status: {
       type: String,
       enum: ['Pending', 'Processing', 'Shipped', 'Delivered', 'Cancelled'],
-      default: 'Pending',
+      default: 'Pending'
     },
-  },
-  { timestamps: true }
-);
+},{ 
+  timestamps: true 
+});
 
-module.exports = mongoose.model('Order', orderSchema);
+
+const orderModel = mongoose.model('Orders', orderSchema);
+
+
+
+module.exports = orderModel;

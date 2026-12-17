@@ -15,7 +15,7 @@ const createProductValidation = (req, res, next) => {
             'string.empty': 'Price cannot be empty',
             'string.pattern.base': 'Price must be a valid number with up to 2 decimal places'
         }),
-        stockQuantity:  Joi.string().trim().pattern(new RegExp('^[0-9]+(\.[0-9]{1,2})?$')).required().messages({
+        stock:  Joi.string().trim().pattern(new RegExp('^[0-9]+(\.[0-9]{1,2})?$')).required().messages({
             'any.required': 'Stock quantity is required',
             'string.empty': 'Stock quantity cannot be empty',
             'string.pattern.base': 'Stock quantity must be a valid number with up to 2 decimal places'

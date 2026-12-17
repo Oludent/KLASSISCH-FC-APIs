@@ -1,80 +1,98 @@
-const {Cart, Customer} = require('../models');
+const cartModel = require('../models/cartModel')
+const productModel = require('../models/productModel')
+const playerModel = require('../models/playerModel')
 
-const createCart = async (req, res)=>{
+exports.addToCart = async (req, res)=>{
     try {
-        const {customerId} = req.params;
-        const customer = await Customer.findOne(customerId);
+        const {id} = req.player;
+        const {productId, quantity} = req.body
 
-        if (!customer) {
-            return res.send("Customer added cart already")
-        }
-        const newCart = await Cart.create({
-            customerId,
-        })
+        const player = await playerModel.findById(id)
 
-        res.status(200).json({
-            message: "Cart created successfully", 
-            data: newCart
-        })
-    } catch (error) {
-        res.status(500).json({
-            message: error.message
-        })
-    }
-}
-
-const getAllCart = async (req, res)=> {
-    try {
-        const allCart = await Cart.findAll({
-            attributes: ['id', 'customerId']
-        });
-        res.status(200).json({
-            message: `Carts found successfully and the number is: ${allCart.length}`,
-            data: allCart
-        })
-    } catch (error) {
-        res.status(500).json({
-            message: error.message
-        })
-    }
-}
-
-
-const getCart = async (req, res)=>{
-    try {
-        const {id} = req.params;
-        const cart = await Cart.findOne(id,{attributes: ['id', 'customerId', ]})
-
-        if (!cart) {
-            return res.status(404).json({
-                message: "Cart not found"
+        if(!player){
+            return res.status(400).json({
+                message: `You are not a registered user`
             })
         }
-        res.status(200).json({
-            message: "Cart found", 
-            data: cart
-        })
-    } catch (error) {
-        res.status(500).json({
-            message: error.message
-        })
-    }
-}
 
-const deleteCart = async (req, res)=>{
-    try {
-        const {id} = req.params;
-        const cart = await Cart.findOne({where: {id}})
+        const product = await productModel.findById(productId)
 
-        if (!cart) {
-            return res.status(404).json({
-                message: "Cart not found"})
+        if(!product){
+            return res.status(400).json({
+                message: `Product is not available`
+            })
         }
-        
-        await Cart.delete()
+
+        if(!quantity || quantity <= 0){
+            return res.status(400).json({
+                message: `Quantity must be at least 1`
+            })
+        }
+
+        if(quantity > product.stock){
+             return res.status(404).json({
+                message: `Insufficient stock`
+            })
+        }
+        const data = {
+            name: product.name,
+            productId,
+            playerId: id,
+            quantity,
+            totalPrice: product.price * quantity
+        }
+
+    const addedCart = await cartModel.findOneAndUpdate({ playerId: id, productId: productId}, data, { new: true, upsert: true }).populate('productId playerId', 'playerFullName email phoneNumber name price stock')
+
+    res.status(201).json({
+        message: `Add Product to Cart Successfully`,
+        data: addedCart
+    })
+
+
+    } catch (error) {
+        res.status(500).json({
+            message: error.message
+        })
+    }
+}
+
+
+
+exports.removeFromCart = async (req, res)=>{
+    try {
+        const {id} = req.player;
+        const {cartItemId} = req.params;
+        const {productId} = req.body
+
+        const player = await playerModel.findById(id)
+
+        if(!player){
+            return res.status(400).json({
+                message: `You are not a registered user`
+            })
+        }
+
+        const product = await productModel.findById(productId)
+
+        if(!product){
+            return res.status(400).json({
+                message: `Product is not available`
+            })
+        }
+
+        const cartItem = await cartModel.findOne(cartItemId)
+
+        if(!cartItem || cartItem < 1){
+            return res.status(404).json({
+                message: `Product is not in the cart`
+            })
+        }
+
+        await cartModel.findByIdAndDelete(cartItemId)
 
         res.status(200).json({
-            message: "Cart deleted sucessfully"
+            message: `Product removed from cart successfully`
         })
     } catch (error) {
         res.status(500).json({
@@ -84,9 +102,24 @@ const deleteCart = async (req, res)=>{
 }
 
 
-module.exports = {
-    createCart,
-    getAllCart, 
-    getCart,
-    deleteCart
+exports.getCartItems = async (req, res)=>{
+    try {
+        const {id} = req.player;
+        const cartItems = await cartModel.find({playerId: id}).populate('productId playerId', 'playerFullName email phoneNumber name price stock')
+
+        if(cartItems.length === 0){
+            return res.status(404).json({
+                message: `Cart is empty`
+            })
+        }
+
+        res.status(200).json({
+            message: `Cart items retrieved successfully`,
+            data: cartItems
+        })
+    } catch (error) {
+        res.status(500).json({
+            message: error.message
+        })
+    }
 }

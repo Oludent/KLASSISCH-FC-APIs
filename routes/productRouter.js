@@ -1,15 +1,15 @@
-const express = require('express');
+const router = require('express').Router();
 
 const { createProduct, getAllProducts, getOneProduct, updateProduct, deleteProduct} = require('../controllers/productController');
 
 const { createProductValidation } = require('../middleware/productValidation');
 
-const router = express.Router();
 
-router.post('/createproduct', createProductValidation, createProduct);
-router.get('/allproducts', getAllProducts);
-router.get('/getoneproduct/:id', getOneProduct);
-router.patch('/updateproduct/:id', updateProduct);
-router.delete('/deleteproduct/:id', deleteProduct);
+
+router.post('/create-product', createProductValidation, createProduct);
+router.get('/all-products', getAllProducts);
+router.get('/one-product/:id', getOneProduct);
+router.patch('/update-product/:id', updateProduct);
+router.delete('/delete-product/:id', deleteProduct);
 
 module.exports = router;

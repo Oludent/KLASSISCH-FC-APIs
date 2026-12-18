@@ -164,7 +164,7 @@ exports.playerVerifyEmail = async (req, res)=>{
             })
         }
 
-    if(player.otp !== String(otp) || player.otpExpiresAt < new Date()){
+    if(player.otp !== otp || player.otpExpiresAt < new Date()){
      return res.status(400).json({
         message:'Invalid or Expired otp'
      })

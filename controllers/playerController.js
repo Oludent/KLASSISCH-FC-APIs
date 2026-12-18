@@ -127,6 +127,9 @@ exports.playerResendOtp = async (req, res)=>{
 
         const otpExpiresAt = new Date(Date.now()  + 15 * 60 * 1000)
 
+        console.log(otpExpiresAt)
+
+        
         const emailContent= {
             name: player.playerFullName,
             email: player.email,
